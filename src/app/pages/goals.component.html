@@ -1,0 +1,105 @@
+<app-page-heading eyebrow="THE THINGS YOU'RE WORKING TOWARD" title="Savings goals" subtitle="Big dreams are just small steps, taken often.">
+  <button class="btn btn-primary" (click)="startNew()">
+    <span>＋</span> Create a goal</button>
+</app-page-heading>
+<section class="goals-hero">
+  <div>
+    <span class="eyebrow">LOOK HOW FAR YOU'VE COME</span>
+    <h2>{{ totalSaved | currency:'EGP':'symbol':'1.0-0' }}<small> saved across {{ goals.length }} goals</small>
+    </h2>
+    <p>Every little bit is a promise to your future self.</p>
+  </div>
+  <div class="hero-goals-art">
+    <span>✳</span>
+    <i>
+    </i>
+    <b>
+    </b>
+  </div>
+</section>
+<div class="goal-grid">
+  <p class="empty-state" *ngIf="goals.length===0">You haven't set a savings goal yet. Choose something meaningful to start working toward.</p>
+  <article class="panel goal-card" *ngFor="let goal of goals; let i=index">
+    <div class="goal-top">
+      <span class="goal-icon" [class]="'goal-icon goal-tone-'+i%4">{{ goal.icon }}</span>
+      <button class="dots-button" (click)="edit(goal)" aria-label="Edit goal">···</button>
+    </div>
+    <h3>{{ goal.title }}</h3>
+    <p class="goal-date">A little closer by {{ goal.due | date:'MMM y' }}</p>
+    <div class="goal-progress-label">
+      <strong>{{ goal.saved | currency:'EGP':'symbol':'1.0-0' }}</strong>
+      <span>of {{ goal.target | currency:'EGP':'symbol':'1.0-0' }}</span>
+    </div>
+    <div class="progress-track goal-progress">
+      <i [style.width.%]="progress(goal)" [class]="'goal-fill goal-fill-'+i%4">
+      </i>
+    </div>
+    <div class="goal-card-foot">
+      <span>{{ progress(goal) }}% there</span>
+      <span>{{ remaining(goal) | currency:'EGP':'symbol':'1.0-0' }} to go</span>
+    </div>
+    <button class="btn btn-soft goal-add" (click)="selected=goal;contributionOpen=true">＋ Add to this goal</button>
+    <button class="remove-goal" (click)="remove(goal.id)">Remove goal</button>
+  </article>
+  <button class="add-budget-card add-goal-card" (click)="startNew()">
+    <span>＋</span>
+    <strong>What are you dreaming of?</strong>
+    <small>Every goal starts somewhere</small>
+  </button>
+</div>
+<div class="budget-tip">
+  <span>✦</span>
+  <div>
+    <strong>Small steps, lovely progress</strong>
+    <p>Moving a little into savings each week can add up to something meaningful.</p>
+  </div>
+</div>
+<div class="modal-backdrop" *ngIf="formOpen" (click)="formOpen=false">
+  <section class="modal-card" (click)="$event.stopPropagation()">
+    <div class="modal-heading">
+      <div>
+        <span class="eyebrow">A FUTURE YOU'RE EXCITED ABOUT</span>
+        <h2>{{ editingId?'Edit your goal':'Start a new goal' }}</h2>
+      </div>
+      <button class="close-button" (click)="formOpen=false">×</button>
+    </div>
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <label>What are you saving for?</label>
+      <input formControlName="title" placeholder="e.g. A new camera">
+      <small class="field-error" *ngIf="form.controls.title.touched&&form.controls.title.invalid">Give your goal a name.</small>
+      <div class="form-row">
+        <div>
+          <label>Target amount (EGP)</label>
+          <input type="number" min="1" formControlName="target" placeholder="0">
+        </div>
+        <div>
+          <label>Target date</label>
+          <input type="date" formControlName="due">
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-quiet" (click)="formOpen=false">Cancel</button>
+        <button class="btn btn-primary" type="submit">Save goal</button>
+      </div>
+    </form>
+  </section>
+</div>
+<div class="modal-backdrop" *ngIf="contributionOpen" (click)="contributionOpen=false">
+  <section class="modal-card small-modal" (click)="$event.stopPropagation()">
+    <div class="modal-heading">
+      <div>
+        <span class="eyebrow">{{ selected?.title }}</span>
+        <h2>A little goes a long way.</h2>
+      </div>
+      <button class="close-button" (click)="contributionOpen=false">×</button>
+    </div>
+    <form [formGroup]="contributionForm" (ngSubmit)="contribute()">
+      <label>How much would you like to add? (EGP)</label>
+      <input type="number" min="1" formControlName="amount" placeholder="500">
+      <div class="modal-actions">
+        <button type="button" class="btn btn-quiet" (click)="contributionOpen=false">Maybe later</button>
+        <button class="btn btn-primary" type="submit">Add savings</button>
+      </div>
+    </form>
+  </section>
+</div>

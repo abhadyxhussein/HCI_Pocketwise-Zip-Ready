@@ -1,0 +1,80 @@
+<app-page-heading eyebrow="A PLAN THAT FEELS LIKE YOURS" title="Monthly budgets" subtitle="Give your money a little direction, one category at a time.">
+  <button class="btn btn-primary" (click)="startNew()">
+    <span>＋</span> Create budget</button>
+</app-page-heading>
+<section class="budget-banner">
+  <div>
+    <span class="eyebrow">DECEMBER OVERVIEW</span>
+    <h2>A thoughtful plan for this month.</h2>
+    <p>{{ remaining | currency:'EGP':'symbol':'1.0-0' }} left across your category budgets. You're doing great.</p>
+  </div>
+  <div class="budget-total">
+    <span>TOTAL PLANNED</span>
+    <strong>{{ totalLimit | currency:'EGP':'symbol':'1.0-0' }}</strong>
+    <small>{{ totalSpent | currency:'EGP':'symbol':'1.0-0' }} spent so far</small>
+  </div>
+  <span class="banner-flower">✳</span>
+</section>
+<div class="budget-grid">
+  <p class="empty-state" *ngIf="budgets.length===0">Your budget list is empty. Create a category budget to start planning your month.</p>
+  <article class="panel budget-card" *ngFor="let budget of budgets">
+    <div class="budget-card-head">
+      <span class="budget-symbol" [style.color]="budget.color" [style.background]="budget.color+'18'">{{ iconFor(budget.category) }}</span>
+      <div>
+        <h3>{{ budget.category }}</h3>
+        <small>Monthly limit</small>
+      </div>
+      <button class="dots-button" (click)="edit(budget)" aria-label="Edit budget">···</button>
+    </div>
+    <div class="budget-spend">
+      <strong>{{ spent(budget.category) | currency:'EGP':'symbol':'1.0-0' }}</strong>
+      <span>of {{ budget.limit | currency:'EGP':'symbol':'1.0-0' }}</span>
+    </div>
+    <div class="progress-track budget-progress">
+      <i [style.width.%]="progress(budget)" [style.background]="budget.color">
+      </i>
+    </div>
+    <div class="budget-card-foot">
+      <span>{{ left(budget) | currency:'EGP':'symbol':'1.0-0' }} left</span>
+      <span [class.text-rose]="progress(budget)>=85">{{ progress(budget) }}% used</span>
+    </div>
+    <button class="remove-budget" (click)="remove(budget.id)">Remove budget</button>
+  </article>
+  <button class="add-budget-card" (click)="startNew()">
+    <span>＋</span>
+    <strong>Make a new plan</strong>
+    <small>Set a little aside for a category</small>
+  </button>
+</div>
+<section class="budget-tip">
+  <span>✦</span>
+  <div>
+    <strong>A kind reminder</strong>
+    <p>A budget is a guide, not a rulebook. Adjust it whenever life changes.</p>
+  </div>
+</section>
+<div class="modal-backdrop" *ngIf="formOpen" (click)="formOpen=false">
+  <section class="modal-card" (click)="$event.stopPropagation()">
+    <div class="modal-heading">
+      <div>
+        <span class="eyebrow">MAKE IT YOURS</span>
+        <h2>{{ editingId?'Adjust your plan':'New category budget' }}</h2>
+      </div>
+      <button class="close-button" (click)="formOpen=false">×</button>
+    </div>
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <label>Category</label>
+      <select formControlName="category">
+        <option *ngFor="let category of categories" [value]="category">{{ category }}</option>
+        <option value="Other">Other</option>
+      </select>
+      <label>Monthly limit (EGP)</label>
+      <input type="number" formControlName="limit" min="1" placeholder="e.g. 5000">
+      <small class="field-error" *ngIf="form.controls.limit.touched&&form.controls.limit.invalid">Enter a limit greater than zero.</small>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-quiet" (click)="formOpen=false">Cancel</button>
+        <button class="btn btn-primary" type="submit">Save budget</button>
+      </div>
+    </form>
+  </section>
+</div>

@@ -1,0 +1,58 @@
+<div class="login-layout">
+  <section class="login-story">
+    <a class="brand brand-light" routerLink="/login">
+      <span class="brand-mark">p</span>
+      <span>pocketwise<span class="brand-dot">.</span>
+      </span>
+    </a>
+    <div class="story-content">
+      <span class="story-badge">YOUR MONEY, IN GOOD COMPANY</span>
+      <h1>Make room for<br>what matters<span>.</span>
+      </h1>
+      <p>A calmer way to see your money, make a plan, and feel good about where you're headed.</p>
+      <div class="story-art">
+        <div class="art-orb orb-one">
+        </div>
+        <div class="art-orb orb-two">
+        </div>
+        <div class="art-card">
+          <span>A SMALL STEP, EVERY MONTH</span>
+          <strong>Your goals, your pace.</strong>
+          <div class="art-line">
+            <i>
+            </i>
+          </div>
+          <small>Start with what matters to you.</small>
+        </div>
+        <div class="art-sun">✳</div>
+      </div>
+    </div>
+    <small class="login-copyright">A little more clarity, every day. © 2026 Pocketwise</small>
+  </section>
+  <section class="login-panel">
+    <div class="login-box">
+      <span class="eyebrow">{{ registering ? 'A FRESH START' : 'WELCOME BACK' }}</span>
+      <h2>{{ registering ? 'Make a little space for your goals.' : 'Let\'s pick up where you left off.' }}</h2>
+      <p class="login-intro">{{ registering ? 'Create your personal Pocketwise account.' : 'Sign in to your personal space.' }}</p>
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <ng-container *ngIf="registering">
+          <label>Your name</label>
+          <input formControlName="name" placeholder="Your name" autocomplete="name">
+          <small class="field-error" *ngIf="form.controls.name.touched && form.controls.name.invalid">Enter a name between 2 and 60 characters.</small>
+        </ng-container>
+        <label>Email address</label>
+        <input type="email" formControlName="email" placeholder="you@example.com" autocomplete="email">
+        <small class="field-error" *ngIf="form.controls.email.touched && form.controls.email.invalid">Enter a valid email address.</small>
+        <label>Password</label>
+        <input type="password" formControlName="password" placeholder="At least 6 characters" [attr.autocomplete]="registering ? 'new-password' : 'current-password'">
+        <small class="field-error" *ngIf="form.controls.password.touched && form.controls.password.invalid">Password must be at least 6 characters.</small>
+        <p class="field-error" *ngIf="error">{{ error }}</p>
+        <button class="btn btn-primary sign-in" type="submit" [disabled]="isSubmitting">{{ isSubmitting ? 'Please wait…' : (registering ? 'Create account' : 'Sign in') }} <span>→</span>
+        </button>
+      </form>
+      <button class="auth-switch" type="button" (click)="toggleMode()">{{ registering ? 'Already have an account? Sign in' : 'New to Pocketwise? Create an account' }}</button>
+      <div class="login-note">
+        <span>✦</span> {{ registering ? 'Your account will be saved by the local project API.' : 'Sign in with the email and password you registered with.' }}</div>
+    </div>
+  </section>
+</div>

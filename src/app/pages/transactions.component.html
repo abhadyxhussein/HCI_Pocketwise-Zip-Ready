@@ -1,0 +1,129 @@
+<app-page-heading eyebrow="THE DETAILS, ALL IN ONE PLACE" title="Transactions" subtitle="Every little thing that came in or went out.">
+  <button class="btn btn-primary" (click)="startNew()">
+    <span>＋</span> Add transaction</button>
+</app-page-heading>
+<div class="transaction-summary">
+  <div>
+    <span>INCOME</span>
+    <strong class="text-green">{{ income | currency:'EGP':'symbol':'1.0-0' }}</strong>
+  </div>
+  <div>
+    <span>EXPENSES</span>
+    <strong class="text-rose">{{ expense | currency:'EGP':'symbol':'1.0-0' }}</strong>
+  </div>
+  <div>
+    <span>NET THIS MONTH</span>
+    <strong>{{ income - expense | currency:'EGP':'symbol':'1.0-0' }}</strong>
+  </div>
+</div>
+<section class="panel transaction-table-panel">
+  <div class="filter-bar">
+    <div class="search-box">
+      <span>⌕</span>
+      <input [(ngModel)]="query" [ngModelOptions]="{standalone:true}" placeholder="Search transactions...">
+    </div>
+    <select [(ngModel)]="typeFilter" [ngModelOptions]="{standalone:true}">
+      <option value="all">All types</option>
+      <option value="expense">Expenses</option>
+      <option value="income">Income</option>
+    </select>
+    <select [(ngModel)]="categoryFilter" [ngModelOptions]="{standalone:true}">
+      <option value="all">All categories</option>
+      <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+    </select>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>TRANSACTION</th>
+          <th>CATEGORY</th>
+          <th>DATE</th>
+          <th>TYPE</th>
+          <th>AMOUNT</th>
+          <th>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let entry of filtered">
+          <td>
+            <div class="table-title">
+              <span class="activity-icon" [class.activity-income]="entry.type==='income'">{{ entry.type==='income'?'↙':'↗' }}</span>
+              <div>
+                <strong>{{ entry.title }}</strong>
+                <small *ngIf="entry.recurring" class="recurring-tag">↻ Recurring</small>
+              </div>
+            </div>
+          </td>
+          <td>{{ entry.category }}</td>
+          <td>{{ entry.date | date:'MMM d, y' }}</td>
+          <td>
+            <span class="type-pill" [class.type-income]="entry.type==='income'">{{ entry.type }}</span>
+          </td>
+          <td class="table-amount" [class.amount-income]="entry.type==='income'">{{ entry.type==='income'?'+':'−' }}{{ entry.amount | currency:'EGP':'symbol':'1.0-0' }}</td>
+          <td>
+            <div class="row-actions">
+              <button aria-label="Edit transaction" (click)="edit(entry)">✎</button>
+              <button aria-label="Delete transaction" (click)="remove(entry.id)">×</button>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="filtered.length===0">
+          <td colspan="6" class="empty-state">{{ entries.length===0 ? 'No transactions yet. Add your first income or expense to begin.' : 'No transactions match these filters.' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="table-foot">Showing {{ filtered.length }} transactions <span>All amounts in Egyptian pounds</span>
+  </div>
+</section>
+<div class="modal-backdrop" *ngIf="formOpen" (click)="close()">
+  <section class="modal-card" (click)="$event.stopPropagation()">
+    <div class="modal-heading">
+      <div>
+        <span class="eyebrow">{{ editingId?'UPDATE DETAILS':'ADD TO YOUR STORY' }}</span>
+        <h2>{{ editingId?'Edit transaction':'New transaction' }}</h2>
+      </div>
+      <button class="close-button" (click)="close()">×</button>
+    </div>
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <label>What was it?</label>
+      <input formControlName="title" placeholder="e.g. Weekly groceries">
+      <small class="field-error" *ngIf="form.controls.title.touched&&form.controls.title.invalid">Please enter a description.</small>
+      <div class="form-row">
+        <div>
+          <label>Amount (EGP)</label>
+          <input type="number" formControlName="amount" min="1" placeholder="0.00">
+          <small class="field-error" *ngIf="form.controls.amount.touched&&form.controls.amount.invalid">Enter an amount greater than zero.</small>
+        </div>
+        <div>
+          <label>Type</label>
+          <select formControlName="type">
+            <option value="expense">Expense</option>
+            <option value="income">Income</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label>Category</label>
+          <select formControlName="category">
+            <option *ngFor="let category of categories" [value]="category">{{ category }}</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div>
+          <label>Date</label>
+          <input type="date" formControlName="date">
+        </div>
+      </div>
+      <label class="check-label">
+        <input type="checkbox" formControlName="recurring"> This is a recurring transaction</label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-quiet" (click)="close()">Cancel</button>
+        <button type="submit" class="btn btn-primary">{{ editingId?'Save changes':'Add transaction' }}</button>
+      </div>
+    </form>
+  </section>
+</div>

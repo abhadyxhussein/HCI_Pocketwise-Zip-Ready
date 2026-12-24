@@ -1,0 +1,77 @@
+<div class="app-shell" *ngIf="!(auth.isLoggedIn$ | async); else application">
+  <router-outlet />
+</div>
+<ng-template #application>
+  <div class="app-shell">
+    <aside class="sidebar" [class.sidebar-open]="menuOpen">
+      <a class="brand" routerLink="/dashboard">
+        <span class="brand-mark">p</span>
+        <span>pocketwise<span class="brand-dot">.</span>
+        </span>
+      </a>
+      <div class="workspace">
+        <span class="avatar">{{ avatarInitial }}</span>
+        <span>
+          <strong>{{ auth.currentUser?.name }}</strong>
+          <small>{{ auth.currentUser?.email }}</small>
+        </span>
+        <span class="chevron">⌄</span>
+      </div>
+      <p class="nav-label">WORKSPACE</p>
+      <nav class="main-nav">
+        <a routerLink="/dashboard" routerLinkActive="active">
+          <span class="nav-icon">⌂</span>Overview</a>
+        <a routerLink="/transactions" routerLinkActive="active">
+          <span class="nav-icon">↕</span>Transactions</a>
+        <a routerLink="/budgets" routerLinkActive="active">
+          <span class="nav-icon">▤</span>Budgets</a>
+        <a routerLink="/goals" routerLinkActive="active">
+          <span class="nav-icon">◎</span>Savings goals</a>
+        <a routerLink="/reports" routerLinkActive="active">
+          <span class="nav-icon">▥</span>Reports</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="tip-card">
+          <span class="tip-spark">✳</span>
+          <strong>A little adds up.</strong>
+          <p *ngIf="featuredGoal">You're {{ featuredGoalProgress }}% of the way to {{ featuredGoal.title }}. Keep it going!</p>
+          <p *ngIf="!featuredGoal">Start a savings goal and build toward it a little at a time.</p>
+          <a routerLink="/goals">View your goals <span>→</span>
+          </a>
+        </div>
+        <button class="profile" (click)="logout()">
+          <span class="avatar avatar-small">{{ avatarInitial }}</span>
+          <span>
+            <strong>{{ auth.currentUser?.name }}</strong>
+            <small>Log out</small>
+          </span>
+          <span class="logout">↗</span>
+        </button>
+      </div>
+    </aside>
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" (click)="menuOpen = !menuOpen" aria-label="Toggle menu">☰</button>
+        <span class="breadcrumb">My workspace <span>/</span> {{ currentLabel }}</span>
+        <div class="top-actions">
+          <span class="today">{{ today | date:'EEEE, MMM d' }}</span>
+          <button class="icon-button notification" aria-label="Notifications" (click)="showNotifications = !showNotifications">♧<i>
+            </i>
+          </button>
+          <span class="avatar avatar-small top-avatar">{{ avatarInitial }}</span>
+          <div class="notification-pop" *ngIf="showNotifications">
+            <strong>Your updates</strong>
+            <p>New transaction, budget, and savings goal updates will appear here.</p>
+          </div>
+        </div>
+      </header>
+      <section class="page-wrap">
+        <router-outlet />
+      </section>
+      <footer class="footer">
+        <span>Made for a little more peace of mind.</span>
+        <span>Privacy &nbsp;·&nbsp; Help</span>
+      </footer>
+    </main>
+  </div>
+</ng-template>

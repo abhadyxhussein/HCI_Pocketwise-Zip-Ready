@@ -1,0 +1,91 @@
+<app-page-heading eyebrow="A CLEARER VIEW OF YOUR HABITS" title="Your money, in perspective" [subtitle]="'A few useful patterns from your ' + monthName + ' so far.'">
+  <button class="btn btn-outline" (click)="download()">
+    <span>↓</span> Export report</button>
+</app-page-heading>
+<div class="report-metrics">
+  <article class="panel report-metric">
+    <span class="eyebrow">INCOME</span>
+    <strong class="text-green">{{ income | currency:'EGP':'symbol':'1.0-0' }}</strong>
+    <small>Money that came in</small>
+  </article>
+  <article class="panel report-metric">
+    <span class="eyebrow">EXPENSES</span>
+    <strong class="text-rose">{{ expenses | currency:'EGP':'symbol':'1.0-0' }}</strong>
+    <small>Money that went out</small>
+  </article>
+  <article class="panel report-metric">
+    <span class="eyebrow">SAVED TOWARD GOALS</span>
+    <strong>{{ saved | currency:'EGP':'symbol':'1.0-0' }}</strong>
+    <small>{{ goalProgress }}% of your goals combined</small>
+  </article>
+  <article class="panel report-metric">
+    <span class="eyebrow">BUDGET LEFT</span>
+    <strong>{{ budgetLeft | currency:'EGP':'symbol':'1.0-0' }}</strong>
+    <small>Across all categories</small>
+  </article>
+</div>
+<div class="dashboard-grid report-grid">
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <span class="eyebrow">INCOME VS. EXPENSES</span>
+        <h2>{{ monthName }} at a glance</h2>
+      </div>
+      <span class="report-period">{{ monthShort }} {{ year }}</span>
+    </div>
+    <div class="comparison-chart">
+      <div class="compare-row" *ngFor="let item of monthly">
+        <div class="compare-label">
+          <span>{{ item.label }}</span>
+          <strong>{{ item.value | currency:'EGP':'symbol':'1.0-0' }}</strong>
+        </div>
+        <div class="compare-track">
+          <i [style.width.%]="item.percent" [class]="item.income?'compare-income':'compare-expense'">
+          </i>
+        </div>
+      </div>
+      <p class="empty-state" *ngIf="!hasTransactions">Add your first transaction to see your monthly comparison.</p>
+    </div>
+    <div class="chart-footnote">
+      <span>
+        <i class="legend-income">
+        </i> Income</span>
+      <span>
+        <i class="legend-expense">
+        </i> Expenses</span>
+    </div>
+  </section>
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <span class="eyebrow">BUDGET VARIANCE</span>
+        <h2>Plan vs. reality</h2>
+      </div>
+    </div>
+    <div class="variance-list">
+      <div *ngFor="let budget of variance">
+        <span class="variance-dot" [style.background]="budget.color">
+        </span>
+        <div class="variance-main">
+          <div>
+            <strong>{{ budget.category }}</strong>
+            <small>{{ budget.spent|currency:'EGP':'symbol':'1.0-0' }} spent of {{ budget.limit|currency:'EGP':'symbol':'1.0-0' }}</small>
+          </div>
+          <span [class.text-rose]="budget.percent>=85">{{ budget.percent }}%</span>
+        </div>
+      </div>
+      <p class="empty-state" *ngIf="variance.length===0">Create a budget to compare your plan with actual spending.</p>
+    </div>
+  </section>
+</div>
+<section class="report-insight">
+  <span class="insight-icon">✳</span>
+  <div>
+    <span class="eyebrow">A NOTE FROM YOUR NUMBERS</span>
+    <p>{{ insight }}</p>
+  </div>
+</section>
+<div class="report-actions">
+  <button class="btn btn-outline" (click)="download()">↓ Download your data</button>
+  <span>Your data is saved to this account on this device.</span>
+</div>

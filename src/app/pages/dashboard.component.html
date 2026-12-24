@@ -1,0 +1,232 @@
+<app-page-heading [eyebrow]="today | date:'EEEE, MMMM d' | uppercase" [title]="'Good morning, ' + firstName + ' ✳'" subtitle="Here's your money story for this month.">
+  <button class="btn btn-primary" routerLink="/transactions" [queryParams]="{add: true}">
+    <span>＋</span> Add transaction</button>
+</app-page-heading>
+<div class="summary-grid">
+  <article class="summary-card balance-card">
+    <div class="summary-top">
+      <span class="summary-label">AVAILABLE BALANCE</span>
+      <span class="summary-icon balance-icon">◈</span>
+    </div>
+    <strong class="summary-value">{{ balance | currency:'EGP':'symbol':'1.0-0' }}</strong>
+    <div class="summary-foot">
+      <span class="trend trend-up">↗</span>
+      <span>From this month's entries</span>
+    </div>
+    <div class="balance-decoration">
+    </div>
+  </article>
+  <article class="summary-card">
+    <div class="summary-top">
+      <span class="summary-label">INCOME THIS MONTH</span>
+      <span class="summary-icon income-icon">↗</span>
+    </div>
+    <strong class="summary-value">{{ income | currency:'EGP':'symbol':'1.0-0' }}</strong>
+    <div class="summary-foot">
+      <span class="trend trend-up">↗</span>
+      <span>From your income entries</span>
+    </div>
+    <div class="mini-bars income-bars">
+      <i>
+      </i>
+      <i>
+      </i>
+      <i>
+      </i>
+      <i>
+      </i>
+      <i>
+      </i>
+      <i>
+      </i>
+      <i>
+      </i>
+      <i>
+      </i>
+    </div>
+  </article>
+  <article class="summary-card">
+    <div class="summary-top">
+      <span class="summary-label">SPENT THIS MONTH</span>
+      <span class="summary-icon expense-icon">↘</span>
+    </div>
+    <strong class="summary-value">{{ expense | currency:'EGP':'symbol':'1.0-0' }}</strong>
+    <div class="summary-foot">
+      <span class="trend trend-down">↘</span>
+      <span>From your expense entries</span>
+    </div>
+    <div class="mini-bars expense-bars">
+      <i>
+      </i>
+      <i>
+      </i>
+      <i>
+      </i>
+      <i>
+      </i>
+      <i>
+      </i>
+      <i>
+      </i>
+      <i>
+      </i>
+      <i>
+      </i>
+    </div>
+  </article>
+</div>
+<section class="welcome-steps" *ngIf="isNewAccount">
+  <div>
+    <span class="eyebrow">A FRESH START</span>
+    <h2>Your money story starts here.</h2>
+    <p>Your totals will appear as you add your own income, expenses, budgets, and goals.</p>
+  </div>
+  <div class="welcome-actions">
+    <button class="btn btn-primary" routerLink="/transactions" [queryParams]="{add: true}">＋ Add first transaction</button>
+    <button class="btn btn-outline" routerLink="/budgets">Create a budget</button>
+    <button class="btn btn-outline" routerLink="/goals">Set a savings goal</button>
+  </div>
+</section>
+<div class="dashboard-grid">
+  <section class="panel cashflow-panel">
+    <div class="panel-head">
+      <div>
+        <span class="eyebrow">THE BIG PICTURE</span>
+        <h2>Your cash flow</h2>
+      </div>
+      <span class="report-period">{{ chartYear }}</span>
+    </div>
+    <div class="chart-legend">
+      <span>
+        <i class="legend-income">
+        </i>Income</span>
+      <span>
+        <i class="legend-expense">
+        </i>Expenses</span>
+    </div>
+    <div class="chart-area">
+      <div class="chart-y">
+        <span>50k</span>
+        <span>40k</span>
+        <span>30k</span>
+        <span>20k</span>
+        <span>10k</span>
+      </div>
+      <div class="chart-plot">
+        <div class="chart-gridlines">
+          <i>
+          </i>
+          <i>
+          </i>
+          <i>
+          </i>
+          <i>
+          </i>
+          <i>
+          </i>
+        </div>
+        <svg viewBox="0 0 700 210" preserveAspectRatio="none" aria-label="Monthly income and expense chart">
+          <defs>
+            <linearGradient id="fillIncome" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" stop-color="#88aa94" stop-opacity=".25"/>
+              <stop offset="1" stop-color="#88aa94" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path class="area-line" [attr.d]="incomeArea"/>
+          <path class="income-line" [attr.d]="incomePath"/>
+          <path class="expense-line" [attr.d]="expensePath"/>
+        </svg>
+        <div class="chart-x">
+          <span>Jan</span>
+          <span>Feb</span>
+          <span>Mar</span>
+          <span>Apr</span>
+          <span>May</span>
+          <span>Jun</span>
+          <span>Jul</span>
+          <span>Aug</span>
+          <span>Sep</span>
+          <span>Oct</span>
+          <span>Nov</span>
+          <span>Dec</span>
+        </div>
+      </div>
+    </div>
+    <div class="chart-note">
+      <span class="note-spark">✳</span>
+      <span>This chart updates from the income and expenses you add.</span>
+    </div>
+  </section>
+  <section class="panel spending-panel">
+    <div class="panel-head">
+      <div>
+        <span class="eyebrow">WHERE IT GOES</span>
+        <h2>Spending mix</h2>
+      </div>
+      <a routerLink="/reports" class="text-link">Details →</a>
+    </div>
+    <div class="donut-wrap">
+      <div class="donut" [style.background]="donutStyle">
+        <div class="donut-center">
+          <strong>{{ expense | number:'1.0-0' }}<small>EGP</small>
+          </strong>
+          <span>spent</span>
+        </div>
+      </div>
+    </div>
+    <div class="category-legend">
+      <div *ngFor="let item of categories">
+        <i [style.background]="item.color">
+        </i>
+        <span>{{ item.name }}</span>
+        <strong>{{ item.value | currency:'EGP':'symbol':'1.0-0' }}</strong>
+      </div>
+      <p class="empty-state" *ngIf="expense===0">Add an expense to see your spending mix.</p>
+    </div>
+  </section>
+</div>
+<div class="dashboard-grid lower-grid">
+  <section class="panel transactions-panel">
+    <div class="panel-head">
+      <div>
+        <span class="eyebrow">FRESH OFF THE PRESS</span>
+        <h2>Recent activity</h2>
+      </div>
+      <a routerLink="/transactions" class="text-link">All transactions →</a>
+    </div>
+    <div class="activity-list">
+      <div class="activity-row" *ngFor="let entry of recent">
+        <span class="activity-icon" [class.activity-income]="entry.type === 'income'">{{ entry.type === 'income' ? '↙' : iconFor(entry.category) }}</span>
+        <span class="activity-desc">
+          <strong>{{ entry.title }}</strong>
+          <small>{{ entry.category }} · {{ entry.date | date:'MMM d' }}</small>
+        </span>
+        <strong class="activity-amount" [class.amount-income]="entry.type === 'income'">{{ entry.type === 'income' ? '+' : '−' }}{{ entry.amount | currency:'EGP':'symbol':'1.0-0' }}</strong>
+      </div>
+      <p class="empty-state" *ngIf="recent.length===0">Your recent transactions will show up here.</p>
+    </div>
+  </section>
+  <section class="panel budgets-preview">
+    <div class="panel-head">
+      <div>
+        <span class="eyebrow">A GENTLE CHECK-IN</span>
+        <h2>Budget pulse</h2>
+      </div>
+      <a routerLink="/budgets" class="text-link">See all →</a>
+    </div>
+    <div class="pulse-list">
+      <div *ngFor="let budget of budgetProgress">
+        <div class="pulse-head">
+          <span>{{ budget.category }}</span>
+          <small>{{ budget.spent | currency:'EGP':'symbol':'1.0-0' }} <i>/</i> {{ budget.limit | currency:'EGP':'symbol':'1.0-0' }}</small>
+        </div>
+        <div class="progress-track">
+          <i [style.width.%]="budget.percent" [style.background]="budget.color">
+          </i>
+        </div>
+      </div>
+      <p class="empty-state" *ngIf="budgetProgress.length===0">Your budgets will appear here when you create one.</p>
+    </div>
+    <p class="pulse-note" *ngIf="budgetProgress.length>0">You're doing beautifully. Keep taking it one day at a time.</p>
+  </section>
+</div>
